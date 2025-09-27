@@ -1,0 +1,70 @@
+/* NilaiMaterialPerOutlet.module.css */
+
+.wrapper {
+  padding: 0 !important;
+  margin: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  background-color: white !important;
+}
+
+.filterBar {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.categoryBadges {
+  overflow-x: auto;
+  white-space: nowrap;
+  margin-bottom: 24px;
+}
+
+.badgeCard {
+  display: inline-block;
+  margin-right: 16px;
+  vertical-align: top;
+  min-width: 120px;
+  background: #f7f7f7;
+}
+
+.totalCard {
+  display: inline-block;
+  min-width: 120px;
+  background: #e6f7ff;
+}
+
+.boldText {
+  font-weight: bold;
+}
+
+.totalTitle {
+  font-size: 16px;
+  color: #1890ff;
+}
+
+.totalValue {
+  font-size: 14px;
+  color: #000;
+}
+
+.categoryTitle {
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.categoryBadge {
+  border-radius: 12px;
+  padding: 2px 8px;
+  font-size: 12px;
+  color: white;
+  margin-left: 8px;
+}
+
+.categoryAmount {
+  font-size: 14px;
+  color: #333;
+}

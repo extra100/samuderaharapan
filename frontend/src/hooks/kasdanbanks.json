@@ -1,0 +1,58 @@
+[
+  {
+    "id": 1,
+    "name": "KAS BANK MANDIRI UD SAMUDERA",
+    "finance_account_category_id": 1
+  },
+  { "id": 2, "name": "KAS PENJUALAN GELORA", "finance_account_category_id": 1 },
+  {
+    "id": 3,
+    "name": "KAS PENJUALAN RAJA GALVALUME",
+    "finance_account_category_id": 1
+  },
+  {
+    "id": 1456,
+    "name": "KAS PENJUALAN LOGAM",
+    "finance_account_category_id": 1
+  },
+  {
+    "id": 1459,
+    "name": "KAS PENJUALAN SAMUDERA",
+    "finance_account_category_id": 1
+  },
+  {
+    "id": 1461,
+    "name": "KAS BANK MANDIRI PT. SHI (MANAGEMEN)",
+    "finance_account_category_id": 1
+  },
+  {
+    "id": 1462,
+    "name": "KAS PENJUALAN MITRA BAJA",
+    "finance_account_category_id": 1
+  },
+  {
+    "id": 1463,
+    "name": "KAS BANK BRI PT. SAMUDERA",
+    "finance_account_category_id": 1
+  },
+  { "id": 1483, "name": "KAS TUNAI", "finance_account_category_id": 1 },
+  {
+    "id": 1499,
+    "name": "Kas Kecil Samudera",
+    "finance_account_category_id": 1
+  },
+  { "id": 1500, "name": "Kas Kecil Gelora", "finance_account_category_id": 1 },
+  {
+    "id": 1501,
+    "name": "Kas Kecil Raja Galvalume",
+    "finance_account_category_id": 1
+  },
+  { "id": 1502, "name": "Kas Kecil Logam", "finance_account_category_id": 1 },
+  { "id": 1503, "name": "Kas Kecil Mitra", "finance_account_category_id": 1 },
+  {
+    "id": 1510,
+    "name": "KAS PENJUALAN LOGAM 2",
+    "finance_account_category_id": 1
+  },
+  { "id": 1512, "name": "Kas Kecil Logam 2", "finance_account_category_id": 1 }
+]

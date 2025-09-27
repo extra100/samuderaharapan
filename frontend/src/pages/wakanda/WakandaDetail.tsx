@@ -1,0 +1,1326 @@
+import React, { useEffect, useRef, useState } from 'react'
+import {
+  Table,
+  Typography,
+  Row,
+  Col,
+  Menu,
+  Tag,
+  Form,
+  Input,
+  Button,
+  Select,
+  DatePicker,
+  Card,
+  Dropdown,
+  Space,
+  Divider,
+  message,
+  Spin,
+  Badge,
+} from 'antd'
+import {
+  useAddTransactionMutation,
+  useGetTransactionByIdQuery,
+  useUpdateTransactionMutation,
+} from '../../hooks/transactionHooks'
+import { useGetReturnByIdQuery } from '../../hooks/returnHooks'
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+import { AiOutlinePrinter } from 'react-icons/ai'
+// import PosPrintKomponent from './PosPrintCok'
+import moment from 'moment'
+import dayjs from 'dayjs'
+// import { useFiac } from './Fiac'
+// import { saveToApiNextPayment } from '../NextPayment'
+import { useReactToPrint } from 'react-to-print'
+import Receipt from '../api/printNota'
+import ReceiptJalan from '../api/ReceiptJalan'
+import { useIdInvoice } from '../api/takeSingleInvoice'
+import { useIdWarehouse } from '../api/namaWarehouse'
+import {
+  useGetContactsQuery,
+  useGetContactsQuerysa,
+  // useGetContactsQueryIdKontak,
+} from '../../hooks/contactHooks'
+import { useGetAkunBanksQueryDb } from '../../hooks/akunBankHooks'
+import { useGetWarehousesQuery } from '../../hooks/warehouseHooks'
+import { NumericFormat } from 'react-number-format'
+
+import type { Dayjs } from 'dayjs'
+import { useVoidInvoice } from '../api/voidInvoice'
+// import { Transaction } from '../../types/Transaction'
+import { useUnvoidInvoice } from '../api/unvoidInvoice'
+import SingleDate from '../SingleDate'
+
+import {
+  EyeOutlined,
+  FileSearchOutlined,
+  RetweetOutlined,
+  RollbackOutlined,
+  RotateLeftOutlined,
+  EditOutlined,
+  CloseCircleOutlined,
+  UndoOutlined,
+  PrinterOutlined,
+  CarOutlined,
+} from '@ant-design/icons'
+import { useDeleteInvoice } from '../api/DeleteInvoicePenjualan'
+import { useRedData } from '../../badgeMessage'
+import { TakeInvoicesFromKledoBasedOnDate } from '../takeInvoiceFromKledoBasedOnDate'
+import { useFiac } from '../api/Fiac'
+import { saveToApiNextPayment } from '../api/NextPayment'
+import {
+  useGetAvailableQtyWakandaBarangsByOutletAndBarangQuery,
+  useGetAvailableQtyWakandaBarangsByOutletQuery,
+  useUpdateWakandaBarangByIdMutation,
+} from '../../hooks/wakandaBarangHooks'
+import { Transaction } from '../../../../backend/src/models/transactionModel'
+
+const { Title, Text } = Typography
+const { Option } = Select
+
+const WakandaDetail: React.FC = () => {
+  //   const { data: wakandabarangsqty } = useGetAvailableQtyWakandaBarangsByOutletQuery(6)
+
+  const [showButtons, setShowButtons] = useState(false)
+  const currentDate = dayjs()
+  const [startDate, setStartDate] = useState<Dayjs>(currentDate)
+
+  const handleStartDateChange = (date: Dayjs | null) => {
+    if (date) {
+      setStartDate(date)
+    }
+  }
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowButtons(true)
+    }, 2000)
+
+    return () => clearTimeout(timer)
+  }, [])
+  const { ref_number } = useParams<{ ref_number?: string }>()
+
+  const updatePosMutation = useUpdateTransactionMutation()
+  //
+  const { data: allTransactions } = useGetTransactionByIdQuery(
+    ref_number as string
+  )
+
+  const { data: allreturns } = useGetReturnByIdQuery(ref_number as string)
+  // console.log({ allreturns })
+  const { data: contacts } = useGetContactsQuery()
+  const { data: akunBanks } = useGetAkunBanksQueryDb()
+
+  const getPosDetail = allTransactions?.find(
+    (transaction: any) => transaction.ref_number === ref_number
+  )
+  // const getReturDetail = allreturns?.find(
+  //   (balikin: any) => balikin.memo === ref_number
+  // )
+  const getReturDetail = allreturns?.filter(
+    (balikin: any) =>
+      balikin.memo === ref_number &&
+      balikin.items?.some((item: any) => item.qty > 0)
+  )
+
+  // console.log({ getReturDetail })
+  const totalAmountRetur =
+    getReturDetail
+      ?.flatMap((balikin: any) => balikin.items || []) // Menggabungkan semua items
+      .reduce((sum: number, item: any) => sum + (item.amount || 0), 0) || 0 // Menjumlahkan amount
+
+  // console.log('Total Amount:', totalAmountRetur);
+
+  //delete
+  const [selectedInvoiceId, setSelectedInvoiceId] = useState<number | null>(
+    null
+  )
+  const IdYangAkanDiDelete = getPosDetail?.id
+  const memorandum = getPosDetail?.memo || ref_number
+  const tanggalTransaksi = getPosDetail?.trans_date
+  const ketVoid = getPosDetail?.reason_id
+  const idOutlet = getPosDetail?.warehouse_id
+  // console.log({ memorandum })
+  // const idMonggo = getPosDetail?._id
+  const pesan = getPosDetail?.message
+  const { hapusLoading, isDeleted } = useDeleteInvoice(selectedInvoiceId ?? 0)
+  const { getIdAtInvoice } = useIdInvoice(ref_number || '')
+  // console.log({ getIdAtInvoice })
+  // console.log({ ref_number })
+  const invoiceId = getIdAtInvoice ? getIdAtInvoice.id : null
+
+  const refNumber = getIdAtInvoice ? getIdAtInvoice.ref_number : null
+  // console.log({refNumber})
+  const handleDelete = () => {
+    if (IdYangAkanDiDelete) {
+      setSelectedInvoiceId(IdYangAkanDiDelete)
+      message.loading('Deleting invoice...')
+    }
+  }
+  useEffect(() => {
+    if (isDeleted) {
+      message.success('Invoice deleted successfully')
+      setSelectedInvoiceId(null)
+    }
+  }, [isDeleted])
+  //delete\\
+  const items = getPosDetail?.items || []
+
+  const gudangName = getPosDetail?.warehouses?.[0]?.name
+  const kontakId = getPosDetail?.contacts?.[0]?.id
+  const namaKontak = getPosDetail?.contacts?.[0]?.name
+  const gudangId = getPosDetail?.warehouses?.[0]?.warehouse_id
+
+  const itemNota = getPosDetail?.items
+  const amountsPerBaris = items.map((item: any) => {
+    const amount = item.amount || 0
+    const qty = item.qty || 1 // Pastikan qty tidak nol
+    return qty > 0 ? amount / qty : 0
+  })
+
+  const { data: contactjir } = useGetContactsQuerysa(kontakId as any)
+  const kontakringan = contactjir?.[0]?.name
+
+  const totalAmountPerBaris = items.reduce((total: number, item: any) => {
+    const amount = item.price || 0
+    const qty = item.qty || 1 // Pastikan qty tidak nol
+    const amountPerBaris = qty > 0 ? amount * qty : 0
+    return total + amountPerBaris
+  }, 0)
+  // console.log({ totalAmountPerBaris })
+  const totalDiskonSemua = items.reduce((total: number, item: any) => {
+    const amount = item.discount_amount || 0
+
+    return total + amount
+  }, 0)
+  const itemNotaIdBarang = getPosDetail?.items || []
+  const financeAccountIds = itemNotaIdBarang.map(
+    (item) => item.finance_account_id
+  )
+  console.log({ financeAccountIds })
+
+  const langka = getPosDetail?.id
+
+  const tagName = getPosDetail?.tages?.map((tag: any) => tag.name) || []
+
+  const witholdings = getPosDetail?.witholdings || []
+  const amount = getPosDetail?.amount ?? 0
+
+  const totalDownPayment = witholdings
+    .filter((witholding: any) => witholding.status === 0)
+    .reduce((sum: number, witholding: any) => {
+      return sum + (witholding.down_payment || 0)
+    }, 0)
+
+  const due = amount - totalDownPayment - totalAmountRetur
+  // console.log({due})
+  const totalDiscount = items.reduce((total: number, item: any) => {
+    return total + (item.discount_amount || 0)
+  }, 0)
+  const subTotal = totalDiscount + amount
+  const finalTotalAgterRetur = amount - (totalAmountRetur || 0)
+  const finalDueAfterRerur = due - (totalAmountRetur || 0)
+
+  const { fiAc } = useFiac()
+
+  const [amountPaid, setAmountPaid] = useState<number | null>(null)
+  // console.log({amountPaid})
+  useEffect(() => {}, [finalDueAfterRerur, amountPaid])
+  const simpanSisaPiutrang = amount - (amountPaid ?? 0)
+  const roundUpIndonesianNumber = (value: number | null): string => {
+    if (value === null) return ''
+    return new Intl.NumberFormat('id-ID', {
+      style: 'decimal',
+    }).format(value)
+  }
+
+  const handleAmountPaidChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = parseFloat(e.target.value)
+
+    if (!isNaN(value) && value <= due) {
+      setAmountPaid(value)
+    } else {
+      alert('Jumlah bayar tidak boleh melebihi total tagihan')
+    }
+  }
+  const handleSetAmountPaid = () => {
+    setAmountPaid(due)
+  }
+
+  const [contactName, setContactName] = useState<string>('Unknown Contact')
+
+  useEffect(() => {
+    if (allTransactions && contacts) {
+      const contactId = getPosDetail?.contacts?.[0]?.id
+      const contact = contacts.find((c: any) => c.id === contactId)
+      if (contact) {
+        setContactName(contact.name)
+      }
+    }
+  }, [allTransactions, contacts])
+  const { idWarehouse } = useIdWarehouse()
+
+  const [selectedBank, setSelectedBank] = useState<any | null>(null)
+
+  const today = dayjs().format('DD-MM-YYYY')
+  const { saveNextPayment } = saveToApiNextPayment()
+
+  const {
+    data: dataBasedOnIdOutletIdBarang,
+    refetch: refetchWakandaBarangsQty,
+  } = useGetAvailableQtyWakandaBarangsByOutletAndBarangQuery(
+    6,
+    financeAccountIds.join(',')
+  ) // <-- pastikan ini string comma-separated)
+
+  const handleVoid = async (values: any) => {
+    if (!langka) {
+      message.error('Menyebabkan double data')
+      return
+    }
+
+    const existingInvoice = allTransactions?.find(
+      (transaction) => transaction.id === langka
+    )
+
+    if (!existingInvoice) {
+      message.error('Melebihi batas pembatalan')
+      return
+    }
+
+    setLoadingSpinner(true)
+
+    try {
+      const response = await voidInvoice(langka as any)
+
+      if (!response || !response.success) {
+        message.error(response?.message || 'Gagal melakukan void invoice')
+        return
+      }
+
+      const updatedInvoice: any = {
+        ...existingInvoice,
+        reason_id: 'void',
+      }
+
+      await new Promise<void>((resolve, reject) => {
+        updatePosMutation.mutate(updatedInvoice, {
+          onSuccess: async () => {
+            console.log('✅ POS invoice updated successfully')
+
+            try {
+              for (const item of itemNota || []) {
+                const stokBarang = dataBasedOnIdOutletIdBarang?.find(
+                  (barang: any) =>
+                    barang.id === item.finance_account_id &&
+                    barang.id_outlet === existingInvoice.warehouse_id
+                )
+
+                if (!stokBarang) {
+                  console.warn(
+                    `⚠️ Stok tidak ditemukan untuk barang ID: ${item.finance_account_id}`
+                  )
+                  message.warning(
+                    `Stok tidak ditemukan untuk barang ID: ${item.finance_account_id}`
+                  )
+                  continue
+                }
+
+                const currentQty = Number(stokBarang.qty) || 0
+                const updatedQty = currentQty + Number(item.qty)
+
+                try {
+                  const res = await updateBarang({
+                    _id: stokBarang._id,
+                    data: {
+                      qty: updatedQty,
+                    },
+                  })
+
+                  if (!res) {
+                    console.warn(
+                      `⚠️ Update barang gagal untuk ID: ${stokBarang._id}`,
+                      res
+                    )
+                    message.warning(
+                      `Gagal update stok barang ID: ${stokBarang._id}`
+                    )
+                  } else {
+                    console.log(
+                      `✅ Barang ID ${stokBarang._id} berhasil diupdate ke qty: ${updatedQty}`
+                    )
+                  }
+                } catch (updateError) {
+                  console.error(
+                    `❌ Gagal update stok barang ID: ${stokBarang._id}`,
+                    updateError
+                  )
+                  message.error(
+                    `Gagal update stok barang ID: ${stokBarang._id}`
+                  )
+                }
+              }
+
+              message.success(
+                response.message ||
+                  'Transaksi berhasil dibatalkan dan diperbarui!'
+              )
+              await refetchWakandaBarangsQty()
+
+              resolve()
+            } catch (e) {
+              console.error('❌ Error saat proses update stok:', e)
+              reject(e)
+            }
+          },
+          onError: (error) => {
+            const errorMessage =
+              error?.message || 'Terjadi kesalahan saat memperbarui database'
+            message.error(errorMessage)
+            console.error('❌ Error saat update POS:', error)
+            reject(error)
+          },
+        })
+      })
+    } catch (error: any) {
+      console.error('❌ Error saat void invoice:', error)
+      message.error(
+        error?.message || 'Terjadi kesalahan saat melakukan void invoice'
+      )
+    } finally {
+      setLoadingSpinner(false)
+    }
+  }
+
+  const [loadingSpinner, setLoadingSpinner] = useState(false)
+  //tene
+
+  const { getInvFromKledoBasedDate } = TakeInvoicesFromKledoBasedOnDate(
+    tanggalTransaksi as any,
+    tanggalTransaksi as any,
+    gudangId as any,
+    memorandum as any
+  )
+  const isDataReady = !!getInvFromKledoBasedDate
+
+  const { mutateAsync: updateBarang } = useUpdateWakandaBarangByIdMutation()
+
+  //   const handleUnVoid = (values: any) => {
+  //     if (langka) {
+  //       const existingInvoice = allTransactions?.find(
+  //         (transaction) => transaction.id === langka
+  //       )
+
+  //       if (existingInvoice) {
+  //         unvoidInvoice(langka as any)
+  //           .then(() => {
+  //             const updatedInvoice: Transaction = {
+  //               ...existingInvoice,
+  //               reason_id: 'unvoid',
+  //             }
+
+  //             // Lanjutkan dengan mutasi untuk memperbarui database
+  //             updatePosMutation.mutate(updatedInvoice, {
+  //               onSuccess: () => {
+  //                 message.success('Transaksi berhasil dibatalkan dan diperbarui!')
+  //                 setLoadingSpinner(true)
+
+  //                 setTimeout(() => {
+  //                   setLoadingSpinner(false)
+  //                 //   navigate('/listvoid')
+  //                 }, 3000)
+  //               },
+  //               onError: (error) => {
+  //                 message.error(
+  //                   `Terjadi kesalahan saat memperbarui database: ${error.message}`
+  //                 )
+  //               },
+  //             })
+  //           })
+  //           .catch((error) => {
+  //             message.error(
+  //               `Terjadi kesalahan saat void invoice: ${error.message}`
+  //             )
+  //           })
+  //       } else {
+  //         message.error('Melebihi batas pembatalan:')
+  //       }
+  //     } else {
+  //       message.error('Menyebabkan double data')
+  //     }
+  //   }
+  const handleUnVoid = async (values: any) => {
+    if (!langka) {
+      message.error('Menyebabkan double data')
+      return
+    }
+
+    const existingInvoice = allTransactions?.find(
+      (transaction) => transaction.id === langka
+    )
+
+    if (!existingInvoice) {
+      message.error('Melebihi batas pembatalan')
+      return
+    }
+
+    setLoadingSpinner(true)
+
+    try {
+      const response = await unvoidInvoice(langka as any)
+      console.log({ response })
+
+      if (!response || !response.success) {
+        message.error(response?.message || 'Gagal melakukan void invoice')
+        return
+      }
+
+      const updatedInvoice: any = {
+        ...existingInvoice,
+        reason_id: 'unvoid',
+      }
+
+      await new Promise<void>((resolve, reject) => {
+        updatePosMutation.mutate(updatedInvoice, {
+          onSuccess: async () => {
+            console.log('✅ POS invoice updated successfully')
+
+            try {
+              for (const item of itemNota || []) {
+                const stokBarang = dataBasedOnIdOutletIdBarang?.find(
+                  (barang: any) =>
+                    barang.id === item.finance_account_id &&
+                    barang.id_outlet === existingInvoice.warehouse_id
+                )
+
+                if (!stokBarang) {
+                  console.warn(
+                    `⚠️ Stok tidak ditemukan untuk barang ID: ${item.finance_account_id}`
+                  )
+                  message.warning(
+                    `Stok tidak ditemukan untuk barang ID: ${item.finance_account_id}`
+                  )
+                  continue
+                }
+
+                const currentQty = Number(stokBarang.qty) || 0
+                const updatedQty = currentQty - Number(item.qty)
+
+                try {
+                  const res = await updateBarang({
+                    _id: stokBarang._id,
+                    data: {
+                      qty: updatedQty,
+                    },
+                  })
+
+                  if (!res) {
+                    console.warn(
+                      `⚠️ Update barang gagal untuk ID: ${stokBarang._id}`,
+                      res
+                    )
+                    message.warning(
+                      `Gagal update stok barang ID: ${stokBarang._id}`
+                    )
+                  } else {
+                    console.log(
+                      `✅ Barang ID ${stokBarang._id} berhasil diupdate ke qty: ${updatedQty}`
+                    )
+                  }
+                } catch (updateError) {
+                  console.error(
+                    `❌ Gagal update stok barang ID: ${stokBarang._id}`,
+                    updateError
+                  )
+                  message.error(
+                    `Gagal update stok barang ID: ${stokBarang._id}`
+                  )
+                }
+              }
+
+              message.success(
+                response.message ||
+                  'Transaksi berhasil dibatalkan dan diperbarui!'
+              )
+              await refetchWakandaBarangsQty()
+
+              resolve()
+            } catch (e) {
+              console.error('❌ Error saat proses update stok:', e)
+              reject(e)
+            }
+          },
+          onError: (error) => {
+            const errorMessage =
+              error?.message || 'Terjadi kesalahan saat memperbarui database'
+            message.error(errorMessage)
+            console.error('❌ Error saat update POS:', error)
+            reject(error)
+          },
+        })
+      })
+    } catch (error: any) {
+      console.error('❌ Error saat void invoice:', error)
+      message.error(
+        error?.message || 'Terjadi kesalahan saat melakukan void invoice'
+      )
+    } finally {
+      setLoadingSpinner(false)
+    }
+  }
+
+  const handleFormSubmit = async (values: any) => {
+    const accountMap = fiAc?.children?.reduce((map: any, warehouse: any) => {
+      map[warehouse.name] = warehouse.id
+      return map
+    }, {})
+
+    const accountId = accountMap[selectedBank as any]
+
+    if (!langka) {
+      console.error('No valid ref_number found.')
+      return
+    }
+
+    const invoiceData = {
+      witholdings: [
+        {
+          witholding_account_id: accountId || bankAccountId,
+          name: selectedBank || bankAccountName,
+          down_payment: amountPaid || 0,
+          witholding_percent: 0,
+          witholding_amount: 0,
+          status: 0,
+          trans_date: selectedDates,
+          id: 22,
+        },
+      ],
+    }
+
+    // Buat payload untuk save pembayaran
+    const payload = {
+      amount: amountPaid || 0,
+      attachment: [],
+      bank_account_id: accountId || bankAccountId,
+      business_tran_id: langka,
+      witholding_amount: 0,
+      memo: memorandum,
+      trans_date: selectedDates,
+      witholdings: [],
+    }
+
+    try {
+      const response = await saveNextPayment(payload)
+
+      if (!response?.success) {
+        message.error(response?.message || 'Gagal menyimpan pembayaran')
+        return
+      }
+
+      const existingInvoice = allTransactions?.find(
+        (transaction) => transaction.id === langka
+      )
+
+      if (!existingInvoice) {
+        console.error('Invoice dengan ID tidak ditemukan:', langka)
+        return
+      }
+
+      const updatedWithholdings = [
+        ...existingInvoice.witholdings,
+        ...invoiceData.witholdings,
+      ]
+
+      const updatedInvoice = {
+        ...existingInvoice,
+        witholdings: updatedWithholdings,
+      }
+
+      updatePosMutation.mutate(updatedInvoice as any, {
+        onSuccess: () => {
+          message.success('Pembayaran dan invoice berhasil diperbarui!')
+          navigate(`/getnextpaymnet/${memorandum}`)
+        },
+        onError: (error) => {
+          message.error(error?.message || 'Gagal memperbarui invoice')
+          console.error('Error saat update POS:', error)
+        },
+      })
+    } catch (error: any) {
+      console.error('Error saat menyimpan pembayaran:', error)
+      message.error(
+        error?.message || 'Terjadi kesalahan saat menyimpan pembayaran'
+      )
+    }
+  }
+
+  const printNota = useRef<HTMLDivElement>(null)
+
+  const printNotaHandler = useReactToPrint({
+    content: () => printNota.current,
+  })
+
+  const printSuratJalan = useRef<HTMLDivElement>(null)
+
+  const printSuratJalanHandler = useReactToPrint({
+    content: () => printSuratJalan.current,
+  })
+
+  const akunBank = useGetAkunBanksQueryDb()
+
+  const tele = akunBank?.data
+
+  const matchingTele = tele?.find((item) => {
+    const nameParts = item.name.split('_')
+    return nameParts[1] === gudangName
+  })
+
+  const [bankAccountName, setBankAccountName] = useState<string | null>(null)
+
+  const [bankAccountId, setBankAccountId] = useState<string | null>(null)
+
+  const [warehouseName, setWarehouseName] = useState<string | null>(null)
+  const { data: gudangdb } = useGetWarehousesQuery()
+
+  const getWarehouseName = () => {
+    if (!gudangdb || !gudangId) return null
+
+    const selectedWarehouse = gudangdb.find(
+      (warehouse: { id: number; name: string }) =>
+        warehouse.id === Number(gudangId)
+    )
+    return selectedWarehouse ? selectedWarehouse.name : null
+  }
+
+  useEffect(() => {
+    const name = getWarehouseName()
+    setWarehouseName(name)
+    if (name) {
+    }
+  }, [gudangdb, gudangId])
+  const getBankAccountName = () => {
+    if (!akunBanks || !warehouseName) return null
+
+    const matchingBankAccount = akunBanks.find((bank: { name: string }) => {
+      const parts = bank.name.split('_')
+      return parts[1] === warehouseName
+    })
+    return matchingBankAccount ? matchingBankAccount.name : null
+  }
+  useEffect(() => {
+    const name = getBankAccountName()
+    setBankAccountName(name)
+  }, [warehouseName, akunBanks])
+  const getBankAccountId = () => {
+    if (!akunBanks || !warehouseName) return null
+
+    const matchingBankAccount = akunBanks.find(
+      (bank: { name: any; id: any }) => {
+        const parts = bank.name.split('_')
+        return parts[1] === warehouseName
+      }
+    )
+    return matchingBankAccount ? matchingBankAccount.id : null
+  }
+  const matchingName = matchingTele?.name
+  useEffect(() => {
+    if (bankAccountName) {
+      setSelectedBank(bankAccountName)
+    }
+  }, [bankAccountName])
+  useEffect(() => {
+    const id = getBankAccountId()
+    setBankAccountId(id as any)
+  }, [warehouseName, akunBanks])
+
+  const [refNumbers, setRefNumber] = useState('')
+  const { voidInvoice, voidLoading, voidError, voidSuccess } = useVoidInvoice()
+  const { unvoidInvoice } = useUnvoidInvoice()
+  const [selectedDates, setSelectedDates] = useState<string>()
+
+  const handleDateChange = (date: Dayjs | null) => {
+    if (date) {
+      setSelectedDates(date.format('YYYY-MM-DD'))
+    }
+  }
+  const formatDate = (dateString: any) => {
+    const [day, month, year] = dateString.split('-')
+    return `${year}-${month}-${day}`
+  }
+
+  const navigate = useNavigate()
+
+  const menu = (
+    <Menu>
+      <Menu.Item key="lihatAudit" icon={<FileSearchOutlined />}>
+        Lihat Audit
+      </Menu.Item>
+      {getPosDetail?.reason_id === 'void' && (
+        <Menu.Item
+          key="unvoid"
+          icon={<UndoOutlined />}
+          onClick={() => {
+            // unvoidInvoice()
+            handleUnVoid(null)
+          }}
+          disabled={voidLoading}
+        >
+          {voidLoading ? 'Proses UnVoid...' : 'UnVoid'}
+        </Menu.Item>
+      )}
+      {getPosDetail?.reason_id === 'unvoid' && (
+        <Menu.Item
+          key="void"
+          icon={<CloseCircleOutlined />}
+          onClick={() => {
+            handleVoid(null)
+          }}
+          disabled={voidLoading || totalAmountRetur > 0}
+        >
+          {voidLoading ? 'Proses Void...' : 'Void'}
+        </Menu.Item>
+      )}
+
+      <Menu.Item
+        key="retur"
+        icon={<RollbackOutlined />}
+        onClick={() => {
+          navigate(`/returninvoice/${ref_number}`)
+        }}
+        disabled={totalAmountRetur > 0}
+      >
+        Retur
+      </Menu.Item>
+
+      <Menu.Item
+        key="edit"
+        icon={<EditOutlined />}
+        onClick={() => {
+          navigate(`/edittransaksi/${ref_number}`)
+        }}
+        disabled={totalAmountRetur > 0}
+      >
+        Edit
+      </Menu.Item>
+      <Menu.Item
+        key="hapus"
+        icon={<CloseCircleOutlined />}
+        onClick={() => {
+          handleDelete()
+          handleVoid(null)
+        }}
+        disabled={hapusLoading || totalAmountRetur > 0}
+      >
+        {hapusLoading ? 'Proses Penghapusan...' : 'hapus'}
+      </Menu.Item>
+    </Menu>
+  )
+
+  const { hasRedData } = useRedData()
+
+  const columns = [
+    {
+      title: 'Nu',
+      key: 'no',
+      align: 'center',
+      render: (_: any, __: any, index: number) => (
+        <div style={{ textAlign: 'center' }}>{index + 1}</div>
+      ),
+    },
+    {
+      title: 'Barang',
+      dataIndex: 'name',
+      key: 'name',
+      align: 'center',
+      render: (name: string, item: any) => {
+        const stokBarang = dataBasedOnIdOutletIdBarang?.find(
+          (barang: any) => barang.id === item.finance_account_id
+        )
+
+        return (
+          <div style={{ textAlign: 'left' }}>
+            {name !== undefined ? (
+              <>
+                {name}{' '}
+                {stokBarang?.qty !== undefined && (
+                  <span
+                    style={{
+                      backgroundColor: '#1890ff',
+                      color: 'white',
+                      padding: '2px 8px',
+                      borderRadius: '10px',
+                      fontSize: '12px',
+                      marginLeft: '8px',
+                    }}
+                  >
+                    {stokBarang.qty}
+                  </span>
+                )}
+              </>
+            ) : (
+              ''
+            )}
+          </div>
+        )
+      },
+    },
+
+    {
+      title: 'Qty',
+      dataIndex: 'qty',
+      key: 'qty',
+      align: 'center',
+      render: (qty: number) => (
+        <div style={{ textAlign: 'center' }}>
+          {qty !== undefined ? qty : '0'}
+        </div>
+      ),
+    },
+
+    {
+      title: 'Harga',
+      dataIndex: 'price',
+      key: 'price',
+      align: 'left',
+      render: (price: number) => (
+        <div style={{ textAlign: 'left' }}>
+          {price !== undefined ? roundUpIndonesianNumber(price) : 'Rp 0'}
+        </div>
+      ),
+    },
+    {
+      title: 'Diskont',
+      dataIndex: 'discount_amount',
+      key: 'discount_amount',
+      align: 'left',
+      render: (discount_amount: number) => (
+        <div style={{ textAlign: 'left' }}>
+          {discount_amount !== undefined
+            ? roundUpIndonesianNumber(discount_amount)
+            : 'Rp 0'}
+        </div>
+      ),
+    },
+    // {
+    //   title: 'Harga Diskon',
+    //   key: 'amountPerBaris',
+    //   align: 'left',
+    //   render: (record: any) => {
+    //     const amount = record.amount || 0
+    //     const qty = record.qty || 1 // Pastikan qty tidak nol
+    //     const amountPerBaris = qty > 0 ? amount / qty : 0
+    //     return (
+    //       <div style={{ textAlign: 'left' }}>
+    //         {roundUpIndonesianNumber(amountPerBaris)}
+    //       </div>
+    //     )
+    //   },
+    // },
+
+    {
+      title: 'Total',
+      dataIndex: 'amount',
+      key: 'amount',
+      align: 'center',
+      render: (amount: number) => (
+        <div style={{ textAlign: 'right' }}>
+          {amount !== undefined ? roundUpIndonesianNumber(amount) : 'Rp 0'}
+        </div>
+      ),
+    },
+  ]
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setLoading(false)
+    }, 2000)
+    return () => clearTimeout(timer)
+  }, [])
+  return (
+    <div style={{ padding: '20px' }}>
+      <Card
+        title={
+          <Row align="middle" justify="space-between">
+            <Col>
+              {(() => {
+                const amount = getPosDetail?.amount ?? 0
+
+                const totalDownPayment = witholdings
+                  .filter((witholding: any) => witholding.status === 0)
+                  .reduce((sum: number, witholding: any) => {
+                    return sum + (witholding.down_payment || 0)
+                  }, 0)
+
+                const due = amount - totalDownPayment - totalAmountRetur
+
+                if (totalDownPayment === 0) {
+                  return <Tag color="red">Belum Dibayar</Tag>
+                } else if (due <= 0) {
+                  return <Tag color="green">Lunas</Tag>
+                } else {
+                  return <Tag color="orange">Dibayar Sebagian</Tag>
+                }
+              })()}
+            </Col>
+
+            <Dropdown
+              overlay={menu}
+              trigger={['click']}
+              placement="bottomRight"
+            >
+              <a
+                className="ant-dropdown-link"
+                onClick={(e) => e.preventDefault()}
+              >
+                {loading ? (
+                  <Spin size="small" /> // Menampilkan spinner saat loading
+                ) : (
+                  <svg
+                    viewBox="64 64 896 896"
+                    focusable="false"
+                    data-icon="more"
+                    width="2em" // Lebar ikon
+                    height="2em" // Tinggi ikon
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path d="M456 231a56 56 0 10112 0 56 56 0 10-112 0zm0 280a56 56 0 10112 0 56 56 0 10-112 0zm0 280a56 56 0 10112 0 56 56 0 10-112 0z" />
+                  </svg>
+                )}
+              </a>
+            </Dropdown>
+
+            <Col>
+              {showButtons && (
+                <>
+                  <div>
+                    <button onClick={printNotaHandler}>Print Nota</button>
+                    <div style={{ display: 'none' }}>
+                      <Receipt ref={printNota} />
+                    </div>
+                  </div>
+
+                  <div>
+                    <button onClick={printSuratJalanHandler}>
+                      Print Surat Jalan
+                    </button>
+                    <div style={{ display: 'none' }}>
+                      <ReceiptJalan ref={printSuratJalan} />
+                    </div>
+                  </div>
+                  <div>
+                    <button
+                      onClick={() =>
+                        navigate(`/getinvbasedondate/${memorandum}`)
+                      }
+                      disabled={!isDataReady}
+                      style={{
+                        backgroundColor: isDataReady ? 'gold' : 'red',
+                        color: 'black',
+                        cursor: isDataReady ? 'pointer' : 'not-allowed',
+                        padding: '8px 16px',
+                        border: 'none',
+                        borderRadius: '4px',
+                      }}
+                    >
+                      SIMPAN KUNCI NOTA
+                    </button>
+                  </div>
+                </>
+              )}
+            </Col>
+          </Row>
+        }
+        // bordered
+      >
+        <span>
+          {ketVoid === 'void' && (
+            <span
+              style={{ color: 'orange', fontWeight: 'bold', marginTop: '2px' }}
+            >
+              Void
+            </span>
+          )}
+        </span>
+        <Row>
+          <Col span={12}>
+            <div style={{ marginBottom: '0px' }}>
+              <Text strong>Pelanggan:</Text>
+            </div>
+            <Title level={5} style={{ marginBottom: 0 }}>
+              {kontakringan}
+            </Title>
+          </Col>
+          <Col span={12}>
+            <div style={{ marginBottom: '0px' }}>
+              <Text strong>NOMOR:</Text>
+            </div>
+            <Title level={5}>{getPosDetail?.ref_number || []}</Title>
+          </Col>
+        </Row>
+
+        <Row gutter={16}>
+          <Col span={12}>
+            <div style={{ marginBottom: '0px' }}>
+              <Text strong>Tgl. Transaksi:</Text>
+            </div>
+            <Title level={5}>
+              {formatDate(getPosDetail?.trans_date || '')}
+            </Title>
+          </Col>
+
+          {getPosDetail?.memo && (
+            <Col span={12}>
+              <div style={{ marginBottom: '0px' }}>
+                <Text strong>Ket:</Text>
+              </div>
+              <Text>{getPosDetail?.message}</Text>
+            </Col>
+          )}
+        </Row>
+        <Row>
+          <Col span={12}>
+            <div style={{ marginBottom: '0px' }}>
+              <Text strong>Gudang:</Text>
+            </div>
+            <Title level={5}>{gudangName}</Title>
+          </Col>
+          <Col span={12}>
+            <div style={{ marginBottom: '0px' }}>
+              <Text strong>Tag:</Text>
+            </div>
+            <Title level={5}>
+              {getPosDetail?.tages?.map((tag: any) => tag.name).join(' - ') ||
+                'No Tags'}
+            </Title>
+          </Col>
+        </Row>
+      </Card>
+
+      {/* Transaction Table */}
+      <Table
+        dataSource={[
+          ...(getPosDetail?.items || []),
+          // ...(getReturDetail
+          //   ?.flatMap((retur: any) => retur.items || [])
+          //   .filter((item: any) => item.qty > 0) || []),
+        ]}
+        columns={columns as any}
+        pagination={false}
+        rowKey="_id"
+        style={{ marginTop: '20px' }}
+      />
+
+      <div
+        style={{
+          padding: '24px',
+          backgroundColor: '#fff',
+          borderRadius: '8px',
+          boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
+        }}
+      >
+        <Row gutter={16}>
+          <Col span={12}></Col>
+          <Col span={12}>
+            <Row style={{ marginTop: '8px' }}>
+              <Col span={12} style={{ textAlign: 'right' }}>
+                <Text strong>Sub Total</Text>
+              </Col>
+              <Col span={12} style={{ textAlign: 'right' }}>
+                <Text strong>
+                  {roundUpIndonesianNumber(totalAmountPerBaris)}
+                </Text>
+              </Col>
+            </Row>
+            <Row style={{ marginTop: '8px' }}>
+              <Col span={12} style={{ textAlign: 'right' }}>
+                <Text strong>Diskon</Text>
+              </Col>
+              <Col span={12} style={{ textAlign: 'right' }}>
+                <Text strong>{roundUpIndonesianNumber(totalDiskonSemua)}</Text>
+              </Col>
+            </Row>
+            <Row style={{ marginTop: '8px' }}>
+              <Col span={12} style={{ textAlign: 'right' }}>
+                <Text strong>Total setelah diskon</Text>
+              </Col>
+              <Col span={12} style={{ textAlign: 'right' }}>
+                <Text strong>{roundUpIndonesianNumber(amount)}</Text>
+              </Col>
+            </Row>
+            {totalAmountRetur > 0 && (
+              <Row style={{ marginTop: '8px' }}>
+                <Col span={12} style={{ textAlign: 'right' }}>
+                  <Text strong style={{ color: 'blue' }}>
+                    Total Retur
+                  </Text>
+                </Col>
+                <Col span={12} style={{ textAlign: 'right' }}>
+                  <Text strong style={{ color: 'blue' }}>
+                    {roundUpIndonesianNumber(totalAmountRetur)}
+                  </Text>
+                </Col>
+              </Row>
+            )}
+
+            <Row style={{ marginTop: '8px' }}>
+              <Col span={12} style={{ textAlign: 'right' }}>
+                <Title level={4}>Total</Title>
+              </Col>
+              <Col span={12} style={{ textAlign: 'right' }}>
+                <Title level={4}>
+                  {roundUpIndonesianNumber(finalTotalAgterRetur)}
+                </Title>
+              </Col>
+            </Row>
+
+            <Divider style={{ margin: '16px 0' }} />
+
+            <>
+              {witholdings
+                .filter(
+                  (witholding: any) =>
+                    witholding.status === 0 && witholding.down_payment !== 0
+                )
+                .map((witholding: any, index: number) => (
+                  <Row key={index} style={{ marginTop: '8px' }}>
+                    <Col span={12} style={{ textAlign: 'left' }}>
+                      <a href={`/editpembayaran/${memorandum}`}>
+                        <Text strong style={{ color: 'blue' }}>
+                          {witholding.name}
+                        </Text>
+                      </a>
+                    </Col>
+                    <Col span={12} style={{ textAlign: 'right' }}>
+                      <Text strong style={{ color: 'blue' }}>
+                        {roundUpIndonesianNumber(witholding.down_payment)}
+                      </Text>
+                    </Col>
+                  </Row>
+                ))}
+            </>
+
+            <Row style={{ marginTop: '8px' }}>
+              <Col span={12} style={{ textAlign: 'right' }}>
+                <Text strong style={{ fontSize: '20px' }}>
+                  Sisa Tagihan
+                </Text>
+              </Col>
+              <Col span={12} style={{ textAlign: 'right' }}>
+                <Text strong style={{ fontSize: '20px' }}>
+                  {due <= 0 ? 0 : roundUpIndonesianNumber(due)}
+                </Text>
+              </Col>
+            </Row>
+          </Col>
+        </Row>
+      </div>
+      {due != 0 && (
+        <Card title="Pembayaran" style={{ marginTop: '20px' }}>
+          <Form layout="vertical" onFinish={handleFormSubmit}>
+            <Row gutter={16}>
+              <Col span={12}>
+                <span
+                  style={{
+                    fontSize: '16px',
+                    cursor: 'pointer',
+                  }}
+                  onClick={handleSetAmountPaid}
+                >
+                  Jumlah Bayar
+                </span>
+                <span
+                  style={{
+                    fontSize: '16px',
+                  }}
+                >
+                  :
+                </span>
+
+                <NumericFormat
+                  placeholder="Nilai Pembayaran"
+                  value={amountPaid}
+                  displayType="input"
+                  thousandSeparator="."
+                  decimalSeparator=","
+                  allowNegative={false}
+                  // decimalScale={0}
+                  onValueChange={(values) => {
+                    const { floatValue } = values
+                    setAmountPaid(floatValue || 0)
+                  }}
+                  customInput={Input}
+                  max={due}
+                  style={{
+                    width: '100%',
+                    textAlign: 'right',
+                    fontSize: '16px',
+                    fontWeight: 'bold',
+                    color: '#007BFF',
+                  }}
+                />
+              </Col>
+
+              <Col span={12}>
+                <Form.Item>
+                  <SingleDate
+                    onChange={(dates) => {
+                      setSelectedDates(dates as any)
+                    }}
+                    onSave={handleDateChange}
+                  />
+                </Form.Item>
+              </Col>
+            </Row>
+            <Row gutter={16}>
+              <Col span={12}>
+                <Select
+                  showSearch
+                  placeholder="Pilih bank"
+                  value={selectedBank}
+                  onChange={(value) => setSelectedBank(value)}
+                  style={{ width: '100%' }}
+                  optionFilterProp="children"
+                  filterOption={(input: any, option: any) =>
+                    option?.children
+                      ?.toString()
+                      .toLowerCase()
+                      .includes(input.toLowerCase())
+                  }
+                >
+                  {akunBanks?.map((e) => (
+                    <Select.Option key={e.id} value={e.name}>
+                      {e.name}
+                    </Select.Option>
+                  ))}
+                </Select>
+              </Col>
+              <Col span={12}>
+                <Form.Item name="catatan">
+                  <Input placeholder="Catatan" />
+                </Form.Item>
+              </Col>
+            </Row>
+            <Button
+              type="primary"
+              htmlType="submit"
+              loading={loading}
+              onClick={() => {
+                setLoading(true)
+                setTimeout(() => {
+                  setLoading(false)
+                  message.success('Pembayaran berhasil ditambahkan!')
+                }, 1000)
+              }}
+            >
+              Tambah Pembayaran
+            </Button>
+          </Form>
+        </Card>
+      )}
+    </div>
+  )
+}
+
+export default WakandaDetail

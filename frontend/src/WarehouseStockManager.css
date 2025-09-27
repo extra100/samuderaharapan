@@ -1,0 +1,31 @@
+/* WarehouseStockManager.css */
+
+.warehouse-page-container {
+  all: initial; /* Reset dari parent */
+  font-family: Arial, sans-serif;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.warehouse-page-container * {
+  box-sizing: border-box; /* Biar padding & border dihitung dengan benar */
+}
+
+/* Responsive Mobile */
+@media (max-width: 768px) {
+  .warehouse-page-container {
+    padding: 8px;
+  }
+
+  .warehouse-page-container .ant-select,
+  .warehouse-page-container .ant-picker,
+  .warehouse-page-container button {
+    width: 100% !important;
+    margin-bottom: 8px;
+  }
+
+  .warehouse-page-container table {
+    font-size: 12px;
+    overflow-x: auto;
+  }
+}

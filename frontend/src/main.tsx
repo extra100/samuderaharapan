@@ -1,0 +1,568 @@
+import React from 'react'
+import ReactDOM from 'react-dom/client'
+import {
+  createBrowserRouter,
+  createRoutesFromElements,
+  Navigate,
+  Route,
+  RouterProvider,
+} from 'react-router-dom'
+import { HelmetProvider } from 'react-helmet-async'
+
+import App from './App'
+import './index.css'
+
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
+import { StoreProvider } from './Store'
+import CartPage from './pages/CartPage'
+import SignupPage from './pages/SignupPage'
+import ShippingAddressPage from './pages/ShippingAddressPage'
+import PaymentMethodPage from './pages/PaymentMethodPage'
+import PlaceOrderPage from './pages/PlaceOrderPage'
+
+import { PayPalScriptProvider } from '@paypal/react-paypal-js'
+
+import ProfilePage from './pages/ProfilePage'
+import SigninPage from './pages/SinginPage'
+import ProtectedRoute from './components/protectedRoute'
+
+import OutletPage from './pages/outlet/OutletPage'
+
+// import TransactionPages from './pages/transaction/TransactionPage'
+
+import StokBarangPage from './pages/api/StokBarangPage'
+import StokPage from './pages/api/StokPage'
+
+// import WarehouseDropdown from './pages/api/WarehouseDropdown'
+import { SaveApi } from './pages/api/SaveApi'
+import SaveInvoiceComponent from './pages/api/SaveApiFe'
+// import KasPenjualan from './pages/api/KasoPenjualan'
+
+import FinanceAccountIDSameTable from './pages/transaction/POS/FinanceAccountIDSameTables'
+import FinanceAccountDisplay from './pages/api/FiaFe'
+
+import DetailKledo from './pages/api/DetailKLedo'
+import WarehouseStock from './pages/api/Gerah'
+import StokWarehouseComponent from './pages/api/Gerah'
+import SelectIdForm from './pages/api/awal'
+import nestedObjectooo from './pages/api/NestedObject'
+import NestedObjectooo from './pages/api/NestedObject'
+import Hafalan from './pages/api/Hafal'
+import TransferMasukGudang from './pages/api/TransferGudang'
+
+import ListTransaksi from './pages/api/KledoList'
+import ProductStocksTable from './pages/api/uiPO'
+import ListPindah from './pages/api/listPindah'
+import WarehouseTransferDetail from './pages/api/detailPindah'
+import ProductLookup from './pages/api/SingleProductPage'
+import ProductsComponent from './pages/api/Cepatin'
+import ProductList from './pages/api/Cepatin'
+import ProductTable from './pages/api/Cepatin'
+
+import BatchProcessWarehouses from './pages/saveWarehouse'
+import BatchProcessTags from './pages/api/SaveTags'
+import BatchProcessContacts from './pages/api/SaveContact'
+import BarangList from './pages/api/barangPage'
+
+import Receipt from './pages/api/printNota'
+import ListStok from './pages/api/semuaStok'
+import ReceiptJalan from './pages/api/ReceiptJalan'
+import BatchProcessProducts from './pages/api/saveProduct'
+import BatchProcessBarangTerjuals from './pages/api/saveBarangTerjual'
+import BatchProcessAkunBanks from './pages/api/saveAkunBank'
+import SimpanMutasi from './pages/api/simpanMutasi'
+import Aneh from './pages/api/returnInvoicePage'
+import Polosan from './pages/Polosan'
+import TransactionList from './pages/ListTransaksi'
+import PerhitunganComponent from './pages/api/perhitungan'
+import SoldKomponen from './pages/api/barangSold'
+import BarangSold from './pages/api/barangSold'
+import ListSiapDiValidasi from './pages/api/ListSiapDivalidasi'
+import ValidatePindah from './pages/api/ValidatePindah'
+import ListSudahDivalidasi from './pages/api/ListSudahDiValidasi'
+import SudahDivalidasi from './pages/api/SudahDivalidasi'
+import ListSudahValidasiMasuk from './pages/api/ListSudahValidasiMasuk'
+import ListVoid from './pages/ListVoid'
+import ListReturn from './pages/ListReturn'
+import DeleteWitholdingPage from './pages/api/hapusArrayAtWitholding'
+import VoidWithlodingArray from './pages/api/voidArrayWitholdings'
+import PP from './pages/api/pp'
+import ListPp from './pages/api/ListPp'
+import DetailPemesananPenjualan from './pages/api/DetailPemesananPenjualan'
+import OkPemesanan from './pages/api/OkPemesanan'
+// import PembayaranKledo from './pages/api/PembayaranKledo'
+import LaporanStock from './pages/api/LaporanStock'
+import ProductHistory from './pages/api/ProductHistory'
+import AmbilDetailBarangDariKledo from './pages/AmbilDetailBarangKledo/AmbilDetailBarangDariKledo'
+import AmbilDetailBarangDariGoret from './pages/AmbilDetailBarangKledo/AmbilDetailBarangDariGoret'
+import IdUnikDariKledo from './pages/api/SimpanIdUnikDariKledo'
+import SimpanIdUnikDariKledoPenjualan from './pages/api/simpanIdUnikDariKledoPenjualan'
+import LaporanKeuangan from './pages/api/LaporanKeuangan'
+import LaporanKeListTransaksi from './pages/api/LaporanKeListTransaksi'
+import FilterContactBasedIdAndGroupid from './pages/api/PageFilteredContactBasedIdAndGroupId'
+import DetailPiutangKontak from './pages/api/DetailPiutangPerKontak'
+import BarangTetuk from './pages/api/BarangTetukList'
+import EditTransaksi from './pages/api/editTransactions'
+import BatchProcessPelangggans from './pages/api/savePelanggan'
+
+import ControlPage from './pages/api/ControlPage'
+import MyTablePage from './pages/api/MyTablePage'
+
+import EditTransaksiTes from './pages/api/editTransaksiTes'
+import SimpanIdUnikDariMutasi from './pages/api/simpanIdUnikDatiMutasi'
+import Nota from './pages/api/NotaKosong'
+import NotaPage from './pages/api/NotPage'
+import EditMutasi from './pages/api/EditMutasi'
+import SimpanIdUnikDariReturn from './pages/api/simpanIdUnikDariReturn'
+import EditPembayaran from './pages/api/EditPembayaran'
+import ListSiapDiValdiasiOutletKhusus from './pages/api/ListSiapDiValdiasiOutletKhusus'
+import SuitExApiWithOwnDbBasedDate from './pages/api/suitExApiWithOwnDatabase'
+import BagdePenjualan from './badgePenjualan'
+import SuitMutasiExDanKledo from './pages/api/SuitMutasiExDanKledo'
+import SaveReturDetailSourceKledo from './pages/api/saveReturDetailSourceKledo'
+import BayarHutangRetur from './pages/api/BayarHutangRetur'
+import GetIdNextPaymnet from './pages/api/GetIdNextPaymnet'
+import BarangTable from './pages/api/BarangTable'
+import BarangSearchPage from './pages/api/BarangSearchPage'
+import PelangganTable from './pages/api/PelangganTabel'
+import TableWarehouse from './pages/api/WarehouseTable'
+import PelangganSearchPage from './pages/api/PelangganSearchPage'
+import CariBeda from './pages/api/CariBeda'
+import WarehouseStockManager from './pages/api/WarehouseStokManager'
+import KopiNota from './pages/api/KopiNota'
+import DownloadStok from './pages/AmbilDetailBarangKledo/DownloadStok'
+import PenjualanPemesanan from './pages/api/PenjualanPemesanan'
+import ListPenjualanPemesanan from './pages/api/ListPenjualanPemesanan'
+import EditPenjualanPemesanan from './pages/api/EditPenjualanPemesanan'
+import KopiPenjualan from './pages/api/KopiPenjualan'
+import AuditQty from './pages/api/AuditQty'
+import { SalesPerProductCategoryUI } from './pages/kategoribarang/ProductKategory'
+import TransactionFilter from './hooks/OmsertJenisHarga'
+import DiscountSummaryComponent from './hooks/DiscountSummaryComponent'
+import QtySummaryComponent from './hooks/QtySummaryComponent'
+import WarehouseStockTable from './pages/api/WarehouseStockTable'
+
+import ResentFailedPo from './pages/api/ResentFailedPo'
+import RevalidatePindah from './pages/api/RevalidatePindah'
+import TestLocalStorage from './pages/api/TestLocalStorage'
+import ListStorage from './pages/api/ListStorage'
+import JualLocalStorage from './pages/api/JualLocalStorage'
+import ContactTransactionsPage from './pages/api/UseContactTransactionsUI'
+import BankTransactionsTable from './pages/api/BankTransactionsTableKledo'
+import TransaksiPerBarang from './pages/api/TransaksiPerbarang'
+import WarehouseTransactionViewer from './pages/api/WarehouseTransactionViewer'
+import InventoryStockMovementPage from './pages/api/InventoryStockMovementPage'
+import CariBedaHistoryStok from './pages/api/CariBedaHistoryStok'
+import WakandaStockSelectorTable from './pages/wakanda/WakandaStokBarangPage'
+import WakandaDetail from './pages/wakanda/WakandaDetail'
+import WakandaRetur from './pages/wakanda/WakandaRetur'
+import SupplierTable from './pages/api/SupplierTable'
+import StokSelectorBuyPage from './pages/api/StokSelectorBuyPage'
+import BankAccount from './pages/api/BankAccount'
+import ListVoidLengkap from './pages/api/ListVoidLengkap'
+import SiknronPembelian from './pages/api/PageGetIdNotaPembelianFromKledo'
+import ListPembelian from './pages/api/ListPembelian'
+import DetailPembelian from './pages/api/DetailPembelian'
+import SemuaPiutangMny from './pages/api/SemuaPiutangMny'
+import TransactionItemsViewer from './pages/api/TransactionItemsViewer'
+import ProductTransactionChecker from './pages/api/ProductTransactionChecker'
+import getIdNotaPembelianFromKledo from './pages/api/PageGetIdNotaPembelianFromKledo'
+import GetIdNotaPembayaranPembelian from './pages/api/PageGetIdNotaPembelianFromKledo'
+import GetIdPembayaranKledo from './pages/api/PageGetIdPembayaranKledo'
+import GetIdPembayaranKledoPage from './pages/api/PageGetIdPembayaranKledo'
+import PageEditPemabayaranPembelian from './pages/api/PageEditPemabayaranPembelian'
+import PendapatanPenjualan from './pages/api/PendapatanPenjualan'
+import ReturnPembelian from './pages/api/ReturnPembelian'
+import SaveReturPembelianDetailSourceKledo from './pages/api/SaveReturPembelianDetailSourceKledo'
+// import TransactionTableWithExport from './pages/api/ExportDataPenjualan'
+import NilaiMaterialPerOutlet from './pages/api/NilaiMaterialPerOutlet'
+import Biaya from './pages/api/Biaya'
+import PenambahanBiaya from './pages/api/PenambahanBiaya'
+import TabelJenisBiaya from './pages/api/TabelJenisBiaya'
+import PenyesuaianStok from './pages/api/PenyesuaianStok'
+import SuitExApiPesoWithOwnDbBasedDate from './pages/api/SuitExApiPesoWithOwnDbBasedDate'
+import SuitExApiBiayaWithOwnDbBasedDate from './pages/api/SuitExApiBiayaWithOwnDbBasedDate'
+import DetailPembiayaan from './pages/api/DetailPembiayaan'
+import EditPembiayaan from './pages/api/EditPembiayaan'
+import WarehouseStockManagerHape from './pages/api/WarehouseStockManagerHp'
+import ListBiaya from './pages/api/ListBiaya'
+import DetailPeso from './pages/api/DetailPeso'
+import UpdateMultipleBarang from './pages/api/UpdateMultipleBarang'
+import TransferDanaForm from './pages/api/TransferDanaForm'
+import POSupplier from './pages/api/POSupplier'
+import SupplierTransferDetail from './pages/api/SupplierTransferDetail'
+import ListSiapValidasiSupplier from './pages/api/ListSiapValidasiSupplier'
+import ValidatePindahSupplier from './pages/api/ValidatePindahSupplier'
+import SudahDivalidasiMarketing from './pages/api/SudahDivalidasiMarketing'
+import ListSudahDivalidasiMarketing from './pages/api/ListSudahValidasiByMarketing'
+import NavigatePoSupplierKePembelian from './pages/api/NavigatePoSupplierKePembelian'
+import KasPenjualanPage from './pages/api/KasPenjualanPage'
+import BankList from './pages/api/ListKasBank'
+import ListKasPenjualan from './pages/api/ListKasPenjualan'
+import TerimaTransferDetail from './pages/api/TerimaTransferDetail'
+import EditRejectedTransferDana from './pages/api/EditRejectedTransferDana'
+import SuitExApiTransferDanaWithOwnDbBasedDate from './pages/api/SuitExApiTransferDanaWithOwnDbBasedDate'
+import PrintBuktiTransferDana from './pages/api/PrintBuktiTransferDana'
+import KasBankPage from './pages/api/ListKasDanBankAwal'
+import KasPenjualanPageTo from './pages/api/KasPenjualanPageTo'
+import UpdateMultipleLimitStock from './pages/api/UpdateMultipleLimitStock'
+import KasKecilOutlet from './pages/api/KasKecilOutlet'
+import TambahKontakForm from './pages/TambahKontakForm'
+import KontakPage from './pages/api/KontakPage'
+import KontakDashboard from './pages/api/KontakDashboard'
+import CustomerDetail from './pages/api/CustomerDetail'
+import InvoiceTable from './pages/api/InvoiceTable'
+
+// import MutasiSuratJalan from './pages/api/MutasiSuratJalan'
+
+const router = createBrowserRouter(
+  createRoutesFromElements(
+    <Route path="/" element={<App />}>
+      <Route index element={<Navigate to="/printstokauditmanual" replace />} />
+      <Route path="cart" element={<CartPage />} />
+      <Route path="signin" element={<SigninPage />} />
+      <Route path="signup" element={<SignupPage />} />
+      <Route path="" element={<ProtectedRoute />}>
+        <Route path="shipping" element={<ShippingAddressPage />} />
+        <Route path="payment" element={<PaymentMethodPage />} />
+        <Route path="placeorder" element={<PlaceOrderPage />} />
+        //
+        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/outlet" element={<OutletPage />} />
+      </Route>
+      <Route path="/ibo" element={<StokBarangPage />} />
+      <Route path="/stoksemuaoutlet" element={<StokPage />} />
+      <Route path="/pemesananpenjualan" element={<PP />} />
+      <Route path="/save" element={<SaveInvoiceComponent />} />
+      <Route path="/saveMutasi" element={<SimpanMutasi />} />
+      <Route path="/gerah" element={<StokWarehouseComponent />} />
+      <Route path="/awal" element={<SelectIdForm />} />
+      <Route path="/neob" element={<NestedObjectooo />} />
+      <Route path="/hafal" element={<Hafalan />} />
+      <Route path="/tmg" element={<TransferMasukGudang />} />
+      <Route path="/saveproduct" element={<BatchProcessProducts />} />
+      <Route path="/savebarang" element={<BatchProcessProducts />} />
+      <Route path="/savewarehouses" element={<BatchProcessWarehouses />} />
+      <Route path="/savetag" element={<BatchProcessTags />} />
+      <Route path="/savebarangtetuk" element={<BarangTetuk />} />
+      <Route path="/saveakunbank" element={<BatchProcessAkunBanks />} />
+      <Route path="/savecontact" element={<BatchProcessContacts />} />
+      <Route path="/simpanpelanggan" element={<BatchProcessPelangggans />} />
+      <Route path="/po" element={<ProductStocksTable />} />
+      <Route path="/langsungstok" element={<ListStok />} />
+      <Route path="/penjualanpemesanan" element={<PenjualanPemesanan />} />
+      <Route path="/control" element={<ControlPage />} />
+      <Route path="/mytable" element={<MyTablePage showTable={false} />} />{' '}
+      {/* Bisa dikirim sebagai default */}
+      {/* <Route path="/simpanlangsung" element={<SaveApi />} /> */}
+      <Route path="/terjual" element={<BatchProcessBarangTerjuals />} />
+      <Route
+        path="/FinanceAccountIDSameTable"
+        element={<FinanceAccountIDSameTable />}
+      />
+      <Route path="/fiac" element={<FinanceAccountDisplay />} />
+      <Route path="/listkledo" element={<ListTransaksi />} />
+      <Route
+        path="/listpenjualanpemesanan"
+        element={<ListPenjualanPemesanan />}
+      />
+      <Route
+        path="/laporankelisttransaksi"
+        element={<LaporanKeListTransaksi />}
+      />
+      <Route
+        path="/filteriddangroupidcontact"
+        element={<FilterContactBasedIdAndGroupid />}
+      />
+      <Route path="/detailpiutangperkontak" element={<DetailPiutangKontak />} />
+      <Route path="/listsemuapiutangmny" element={<SemuaPiutangMny />} />
+      <Route
+        path="/getinvbasedondate/:refNumber"
+        element={<SuitExApiWithOwnDbBasedDate />}
+      />
+      <Route path="/getnextpaymnet/:refNumber" element={<GetIdNextPaymnet />} />
+      <Route
+        path="/getinvmutasibasedondate"
+        element={<SuitMutasiExDanKledo />}
+      />
+      <Route path="/cekmasalah" element={<BagdePenjualan />} />
+      <Route path="/laporanstok" element={<LaporanStock />} />
+      <Route path="/laporankeuangan" element={<LaporanKeuangan />} />
+      <Route path="/product-history/:id" element={<ProductHistory />} />
+      <Route path="/listpp" element={<ListPp />} />
+      <Route path="/listvoid" element={<ListVoid />} />
+      <Route path="/laporanstok" element={<ListVoid />} />
+      <Route path="/listreturn" element={<ListReturn />} />
+      <Route path="/returpayment/:ref_number" element={<BayarHutangRetur />} />
+      <Route
+        path="/pembayaranretur/:memorandum/:selectedDate"
+        element={<SaveReturDetailSourceKledo />}
+      />
+      <Route path="/detailkledo/:ref_number" element={<DetailKledo />} />
+      {/* <Route path="/editpenjualanpemesanan/:ref_number" element={<EditPenjualanPemesanan />} /> */}
+      <Route
+        path="/editpenjualanpemesanan/:ref_number"
+        element={<EditPenjualanPemesanan />}
+      />
+      <Route path="/kopipenjualan/:ref_number" element={<KopiPenjualan />} />
+      <Route path="/kopiinvoice/:ref_number" element={<KopiNota />} />
+      {/* New Route for InvoiceTable */}
+      <Route
+        path="/detailpemesananpenjualan/:ref_number"
+        element={<DetailPemesananPenjualan />}
+      />
+      <Route
+        path="/simpanidunikdarikledo/:ref_number"
+        element={<IdUnikDariKledo />}
+      />
+      <Route
+        path="/simpanidunikdarikledopenjualan/:ref_number"
+        element={<SimpanIdUnikDariKledoPenjualan />}
+      />
+      <Route
+        path="/simpanidunikdarikledomutasi/:ref_number"
+        element={<SimpanIdUnikDariMutasi />}
+      />
+      <Route
+        path="/simpanidunikdarikledoreturn/:memo"
+        element={<SimpanIdUnikDariReturn />}
+      />
+      {/* <Route
+        path="/pembayarankledo/:ref_number"
+        element={<PembayaranKledo />}
+      /> */}
+      <Route path="/okepemesanan/:ref_number" element={<OkPemesanan />} />
+      <Route path="/returninvoice/:ref_number" element={<Aneh />} />
+      <Route path="/edittransaksi/:ref_number" element={<EditTransaksi />} />
+      <Route path="/editpembayaran/:memorandum" element={<EditPembayaran />} />
+      <Route path="/update/:id" element={<EditTransaksiTes />} />
+      <Route path="/printnota/:ref_number" element={<Receipt />} />
+      <Route path="/printsuratjalan/:ref_number" element={<ReceiptJalan />} />
+      <Route path="/single" element={<ProductLookup />} />
+      <Route path="/tabelbarang" element={<ProductTable />} />
+      <Route path="/barangdb" element={<BarangList />} />
+      <Route path="/polosan" element={<Polosan />} />
+      <Route path="/bismillah" element={<TransactionList />} />
+      <Route path="/perhitungannya" element={<PerhitunganComponent />} />
+      <Route path="/hitunglah" element={<BarangSold />} />
+      <Route path="/printnota" element={<Receipt />} />
+      <Route path="/listpindah" element={<ListPindah />} />
+      <Route path="/notakosong" element={<Nota />} />
+      <Route path="/printnotakosong" element={<NotaPage />} />
+      <Route
+        path="/hapusarray/:ref_number"
+        element={<DeleteWitholdingPage />}
+      />
+      <Route
+        path="/voidwitholdingpersen/:ref_number"
+        element={<VoidWithlodingArray />}
+      />
+      <Route
+        path="/transfer-detail/:ref_number"
+        element={<WarehouseTransferDetail />}
+      />
+      <Route path="/listsiapvalidasi" element={<ListSiapDiValidasi />} />
+      <Route path="/admin" element={<ListSiapDiValdiasiOutletKhusus />} />
+      <Route
+        path="/listsudahdivalidasikeluar"
+        element={<ListSudahDivalidasi />}
+      />
+      <Route
+        path="/ListSudahValidasiMasuk"
+        element={<ListSudahValidasiMasuk />}
+      />
+      <Route path="/validasi-pindah/:ref_number" element={<ValidatePindah />} />
+      <Route path="/ulangvalidasi/:ref_number" element={<RevalidatePindah />} />
+      <Route path="/editmutasi/:ref_number" element={<EditMutasi />} />
+      <Route path="/sudah-validasi/:ref_number" element={<SudahDivalidasi />} />
+      <Route
+        path="/ambildetailbarangdarikledo"
+        element={<AmbilDetailBarangDariKledo />}
+      />
+      <Route path="/downloadstok" element={<DownloadStok />} />
+      <Route
+        path="/ambildetailbarangdariGoret"
+        element={<AmbilDetailBarangDariGoret />}
+      />
+      <Route path="/tabelbarangs" element={<BarangTable />} />
+      <Route path="/tambahbarang" element={<BarangSearchPage />} />
+      <Route path="/tabelpelanggans" element={<PelangganTable />} />
+      <Route path="/tambahpelanggan" element={<PelangganSearchPage />} />
+      <Route path="/tabeloutlets" element={<TableWarehouse />} />
+      <Route path="/caribedainvoice" element={<CariBeda />} />
+      <Route path="/semuastokoutlet" element={<WarehouseStockManager />} />
+      <Route path="/auditqty" element={<AuditQty />} />
+      <Route path="/productkategori" element={<SalesPerProductCategoryUI />} />
+      <Route path="/omsetjenisharga" element={<TransactionFilter />} />
+      <Route path="/diskonsummary" element={<DiscountSummaryComponent />} />
+      <Route path="/qtysummary" element={<QtySummaryComponent />} />
+      <Route path="/printstokauditmanual" element={<WarehouseStockTable />} />
+      {/* <Route path="/bandingkanpo" element={<CompareTransfers />} /> */}
+      <Route path="/kirimulanggagalpo" element={<ResentFailedPo />} />
+      <Route path="/testlocalstorage" element={<TestLocalStorage />} />
+      <Route path="/liststorage" element={<ListStorage />} />
+      <Route path="/invoice/:invoiceNumber" element={<TestLocalStorage />} />
+      <Route path="/ibo/:refNumber" element={<StokBarangPage />} />
+      <Route path="/juallocalstorage/:noInv" element={<JualLocalStorage />} />
+      <Route path="/pakadi" element={<ContactTransactionsPage />} />
+      <Route path="/laporanuang" element={<BankTransactionsTable />} />
+      <Route path="/semuapropertybarang" element={<BarangTetuk />} />
+      <Route path="/barangaudit" element={<TransaksiPerBarang />} />
+      <Route
+        path="/auditinternalkledo"
+        element={<WarehouseTransactionViewer />}
+      />
+      <Route
+        path="/historystokoutlet"
+        element={<InventoryStockMovementPage />}
+      />
+      <Route path="/caribedahistorystok" element={<CariBedaHistoryStok />} />
+      <Route path="/penjualanwakanda" element={<WakandaStockSelectorTable />} />
+      <Route path="/detailwakanda/:ref_number" element={<WakandaDetail />} />
+      <Route path="/wakandaretur/:ref_number" element={<WakandaRetur />} />
+      <Route path="/suppliertable" element={<SupplierTable />} />
+      <Route path="/pembelian" element={<StokSelectorBuyPage />} />
+      <Route
+        path="/navigatepokesupplierkepembelian"
+        element={<NavigatePoSupplierKePembelian />}
+      />
+      <Route path="/akunbank" element={<BankAccount />} />
+      <Route path="/listvoidlengkap" element={<ListVoidLengkap />} />
+      <Route
+        path="/barangterjualperpelanggan"
+        element={<TransactionItemsViewer />}
+      />
+      <Route
+        path="/sinkronpembelianpage/:refNumber"
+        element={<SiknronPembelian />}
+      />
+      <Route path="/listpembelian" element={<ListPembelian />} />
+      <Route
+        path="/detailpembelian/:ref_number"
+        element={<DetailPembelian />}
+      />
+      {/* <Route path="/sinkronkanpembayart/:ref_number" element={<DetailPembelian />} /> */}
+      <Route
+        path="/sinkronkanpembayaranpembelian/:refNumber"
+        element={<GetIdPembayaranKledoPage />}
+      />
+      <Route
+        path="/editpembayaranpembelian/:memorandum"
+        element={<PageEditPemabayaranPembelian />}
+      />
+      <Route
+        path="/caribedanotainterenkledo"
+        element={<ProductTransactionChecker />}
+      />
+      <Route path="/pendapatanpenjualan" element={<PendapatanPenjualan />} />
+      <Route
+        path="/returnpembelianinvoice/:ref_number"
+        element={<ReturnPembelian />}
+      />
+      <Route
+        path="/pembayaranreturpembelian/:memorandum/:selectedDate"
+        element={<SaveReturPembelianDetailSourceKledo />}
+      />
+      <Route
+        path="/nilaimaterialperoutlet"
+        element={<NilaiMaterialPerOutlet />}
+      />
+      <Route path="/biaya" element={<Biaya />} />
+      <Route path="/penambahanbiaya" element={<PenambahanBiaya />} />
+      <Route path="/tabeljenisbiaya" element={<TabelJenisBiaya />} />
+      <Route path="/penyesuaianstok" element={<PenyesuaianStok />} />
+      <Route
+        path="/getpesobasedondate/:refNumber"
+        element={<SuitExApiPesoWithOwnDbBasedDate />}
+      />
+      <Route
+        path="/getkaskecilpembiayaanbasedondate/:refNumber"
+        element={<SuitExApiBiayaWithOwnDbBasedDate />}
+      />
+      <Route
+        path="/detailpembiayaan/:ref_number"
+        element={<DetailPembiayaan />}
+      />
+      <Route path="/editpembiayaan/:memorandum" element={<EditPembiayaan />} />
+      <Route path="/tampilanhp" element={<WarehouseStockManagerHape />} />
+      <Route path="/listbiaya" element={<ListBiaya />} />
+      <Route path="/detailpeso/:ref_number" element={<DetailPeso />} />
+      <Route path="/updatemultiplebarang" element={<UpdateMultipleBarang />} />
+      <Route path="/transferdana" element={<TransferDanaForm />} />
+      <Route path="/posupplier" element={<POSupplier />} />
+      <Route
+        path="/transfersupplier-detail/:ref_number"
+        element={<SupplierTransferDetail />}
+      />
+      <Route
+        path="/listsiapvalidasisupplier"
+        element={<ListSiapValidasiSupplier />}
+      />
+      <Route
+        path="/validasi-pindahsupplier/:ref_number"
+        element={<ValidatePindahSupplier />}
+      />
+      <Route
+        path="/sudah-validasimarketing/:ref_number"
+        element={<SudahDivalidasiMarketing />}
+      />
+      <Route
+        path="/listsudahdivalidasikeluarbymarketing"
+        element={<ListSudahDivalidasiMarketing />}
+      />
+      <Route path="/kaspenjualan" element={<KasPenjualanPage />} />
+      <Route path="/kasdanbank" element={<BankList />} />
+      <Route path="/kaspenjualan/:id" element={<KasPenjualanPage />} />
+      <Route path="/kaskecil/:id" element={<KasKecilOutlet />} />
+      <Route path="/kaskecil/:ref_number" element={<KasKecilOutlet />} />
+      <Route
+        path="/kaspentransfer/:ref_number"
+        element={<KasPenjualanPageTo />}
+      />
+      <Route path="/listkaspenjualan" element={<ListKasPenjualan />} />
+      <Route
+        path="/terimatransferdetail/:ref_number"
+        element={<TerimaTransferDetail />}
+      />
+      <Route
+        path="/editrejectedtransferdana/:ref_number"
+        element={<EditRejectedTransferDana />}
+      />
+      <Route
+        path="/getiduniquetransferdanapenjualanbasedondate/:refNumber"
+        element={<SuitExApiTransferDanaWithOwnDbBasedDate />}
+      />
+      <Route
+        path="/printbuktitransferdana/:ref_number"
+        element={<PrintBuktiTransferDana />}
+      />
+      <Route path="/listkasdanbankawal" element={<KasBankPage />} />
+      <Route
+        path="/updatemultiplestoklimit"
+        element={<UpdateMultipleLimitStock />}
+      />
+      <Route path="/formtambahkontak" element={<TambahKontakForm />} />
+      <Route path="/halamankontak" element={<KontakPage />} />
+      <Route path="/kontakdashboard" element={<KontakDashboard />} />
+      <Route path="/customerdetail" element={<CustomerDetail />} />
+      <Route path="/invoicetable" element={<InvoiceTable />} />
+    </Route>
+  )
+)
+
+const queryClient = new QueryClient()
+ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
+  <React.StrictMode>
+    <StoreProvider>
+      {/* <PayPalScriptProvider options={{ 'client-id': 'sb' }} deferLoading={true}> */}
+      <HelmetProvider>
+        <QueryClientProvider client={queryClient}>
+          <RouterProvider router={router} />
+          <ReactQueryDevtools initialIsOpen={false} />
+        </QueryClientProvider>
+      </HelmetProvider>
+      {/* </PayPalScriptProvider> */}
+    </StoreProvider>
+  </React.StrictMode>
+)
